@@ -1,13 +1,20 @@
-1. В телефоне, в режиме fastboot, запрашиваем разделы памяти $ fastboot getvar all
+1. В телефоне, в режиме fastboot, запрашиваем разделы памяти
+ `$ fastboot getvar all`
 Нас интересует recovery, но так как с ANDROID! начинаются два раздела, то попадётся ещё и boot.
-(bootloader) partition-size:recovery:	 0x4000000
-(bootloader) partition-size:boot:	 0x4000000
+
+`(bootloader) partition-size:recovery:	 0x4000000`
+
+`(bootloader) partition-size:boot:	 0x4000000`
+
+<a target="_blank" href="https://c.radikal.ru/c31/2005/a6/758ef54e81a1.png"><img src="https://c.radikal.ru/c31/2005/a6/758ef54e81a1t.jpg" /></a>
 
 2. Берём одинарный bin-файл с прошивкой. Открываем его в хекс-редакторе. Ищем все вхождения "ANDROID!". Их будет, скорее всего, 4. Нас интересую 2-а, у которых после Андройд! "B937"
-1. 0x960D67C
-2. 0x9629400 (B9 37)
-3. 0xA0A9200 (B9 37)
-4. D35B847C
+* 0x960D67C
+* 0x9629400 (B9 37)
+* 0xA0A9200 (B9 37)
+* D35B847C
+
+<a target="_blank" href="https://c.radikal.ru/c09/2005/e7/b6fbfc2574e3.png"><img src="https://c.radikal.ru/c09/2005/e7/b6fbfc2574e3t.jpg" /></a>
 
 3. Переводим 4 млн. хекс в 10 = 67 мб.т.е. под каждый из разделов (boot & recovery) в системе зарезервировано по 67мб. в области памяти. Реально, в разархивироанном виде, получается от 10 до 20 мб. на каждый из разделов. Проверяем размер куска файла от одного вхождения до другого (сразу пишу в 10).
 2-1=1BD84 (114kb) - маловат;
@@ -15,9 +22,13 @@
 4-3=C950F27C (3.37gb) - начало recovery. Возьмём первые 20 мб.
 
 4. Формируем запрос на вырезку побайтного дубликата в формате образа (файловой системы) - img.
-dd iflag=count_bytes,skip_bytes skip=168464896 count=20000000 if=~/T61IN.bin of=~/ramdisk_recovery.img
+
+`dd iflag=count_bytes,skip_bytes skip=168464896 count=20000000 if=~/T61IN.bin of=~/ramdisk_recovery.img`
+
 Проверяем в хекс-редакторе, что обрезался ровно по "ANDROID!", и размер должен получиться соответствующий.
 Дальше можно извлечь образ через gunzip или проще запустить гидру.
+
+<a target="_blank" href="https://a.radikal.ru/a29/2005/4b/c374ca027b42.jpg"><img src="https://a.radikal.ru/a29/2005/4b/c374ca027b42t.jpg" /></a>
 
 5. Создаём новый проект, открываем img, как файловую систему.
 Видим две папки - kernel & ramdisk. Нас интересует ramdisk, там папка gzip_decompressed. Заходим туда.
